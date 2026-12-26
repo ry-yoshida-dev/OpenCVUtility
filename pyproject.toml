@@ -27,10 +27,19 @@ dependencies = [
 "Homepage" = "https://github.com/ry-yoshida-dev/OpenCVUtility"
 "Bug Tracker" = "https://github.com/ry-yoshida-dev/OpenCVUtility/issues"
 
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 opencv_utility = ["py.typed"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.uv]
+exclude-newer = "7 days"

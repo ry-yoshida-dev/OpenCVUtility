@@ -35,7 +35,7 @@ Use **`.cv2_flag`** for general APIs (`findHomography`, `solvePnPRansac`, `estim
 | `RANSAC` | ✓ | ✓ | `RANSAC` / `FM_RANSAC` | Random sample consensus |
 | `LMEDS` | ✓ | ✓ | `LMEDS` / `FM_LMEDS` | Least median of squares; no explicit inlier threshold |
 | `RHO` | ✓ | — | `RHO` | M-estimator; not supported for `findFundamentalMat` |
-| `MAGSAC` | ✓ | ✓ | `MAGSAC` / `USAC_MAGSAC` | MAGSAC; marginalizes over noise scale (OpenCV 4+) |
+| `MAGSAC` | ✓ | ✓ | `USAC_MAGSAC` | MAGSAC; marginalizes over noise scale (OpenCV 4.5+) |
 | `SEVEN_POINT` | — | ✓ | `FM_7POINT` | Algebraic; exactly 7 point pairs; up to 3 solutions; FM only |
 | `EIGHT_POINT` | — | ✓ | `FM_8POINT` | Linear; ≥ 8 point pairs; FM only |
 | `USAC_DEFAULT` | ✓ | ✓ | `USAC_DEFAULT` | Unified RANSAC framework (OpenCV 4.5+) |

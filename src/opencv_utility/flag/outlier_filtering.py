@@ -36,7 +36,7 @@ class OpenCVOutlierFilteringFlag(Enum):
             case self.RHO:
                 return cv2.RHO
             case self.MAGSAC:
-                return cv2.MAGSAC
+                return cv2.USAC_MAGSAC
             case self.USAC_DEFAULT:
                 return cv2.USAC_DEFAULT
             case self.USAC_PARALLEL:
