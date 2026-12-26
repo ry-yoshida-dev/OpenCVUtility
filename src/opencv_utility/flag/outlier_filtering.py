@@ -29,7 +29,8 @@ class OpenCVOutlierFilteringFlag(Enum):
         Get the flag for general functions like cv2.findHomography or cv2.estimateAffine2D.
 
         Not every function accepts every method. cv2.estimateAffine2D does not accept RHO,
-        and cv2.estimateAffinePartial2D accepts only RANSAC and LMEDS. The ``flags`` of
+        and cv2.estimateAffinePartial2D accepts only RANSAC and LMEDS. cv2.findEssentialMat
+        has no RHO either, but runs LMEDS for it without an error. The ``flags`` of
         cv2.solvePnPRansac takes a PnP solver; of these methods it accepts only MAGSAC and
         the USAC members.
         """

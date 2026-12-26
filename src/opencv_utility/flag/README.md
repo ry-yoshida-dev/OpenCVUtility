@@ -68,9 +68,10 @@ OpenCVOutlierFilteringFlag.from_string("usac_fast")
 | `findHomography` | ✓ | ✓ | ✓ | ✓ |
 | `estimateAffine2D` | ✓ | ✓ | — | ✓ |
 | `estimateAffinePartial2D` | ✓ | ✓ | — | — |
+| `findEssentialMat` | ✓ | ✓ | — | ✓ |
 | `solvePnPRansac` (`flags`) | — | — | — | ✓ |
 
-— = OpenCV raises `cv2.error` or finds no solution. The `flags` of `solvePnPRansac` otherwise selects a PnP solver (`cv2.SOLVEPNP_*`). To run its standard RANSAC, pass a solver or leave `flags` out.
+— = OpenCV raises `cv2.error` or finds no solution, except that `findEssentialMat` runs `LMEDS` for `RHO` without an error. The `flags` of `solvePnPRansac` otherwise selects a PnP solver (`cv2.SOLVEPNP_*`). To run its standard RANSAC, pass a solver or leave `flags` out.
 
 ## Choosing a method (quick guide)
 

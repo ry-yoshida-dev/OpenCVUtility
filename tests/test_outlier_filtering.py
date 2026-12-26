@@ -13,6 +13,9 @@ _OUTLIER_COUNT: int = 30
 _THRESHOLD: float = 3.0
 _ROTATION: np.ndarray = np.array([0.1, -0.2, 0.05])
 _TRANSLATION: np.ndarray = np.array([0.5, -0.1, 0.3])
+_CAMERA_MATRIX: np.ndarray = np.array(
+    [[1000.0, 0.0, 500.0], [0.0, 1000.0, 500.0], [0.0, 0.0, 1.0]]
+)
 
 _FUNDAMENTAL_MATRIX_ONLY: list[OpenCVOutlierFilteringFlag] = [
     OpenCVOutlierFilteringFlag.SEVEN_POINT,
@@ -64,20 +67,39 @@ def _affine_correspondences(affine: np.ndarray) -> tuple[np.ndarray, np.ndarray]
     return origin, destination
 
 
+def _displaced_projections() -> tuple[np.ndarray, np.ndarray]:
+    """Return 3D points and their image points, the last ``_OUTLIER_COUNT`` of them displaced."""
+    generator = np.random.default_rng(0)
+    object_points = generator.uniform([-2.0, -2.0, 4.0], [2.0, 2.0, 8.0], (_POINT_COUNT, 3))
+    projected, _ = cv2.projectPoints(object_points, _ROTATION, _TRANSLATION, _CAMERA_MATRIX, None)
+    image_points: np.ndarray = np.asarray(projected, dtype=np.float64).reshape(-1, 2)
+    image_points[-_OUTLIER_COUNT:] += generator.uniform(50.0, 200.0, (_OUTLIER_COUNT, 2))
+    return object_points, image_points
+
+
+def _find_essential_matrix(flag: OpenCVOutlierFilteringFlag) -> tuple[np.ndarray, np.ndarray]:
+    """Estimate the essential matrix from a camera at the origin to the displaced projections."""
+    object_points, image_points = _displaced_projections()
+    first, _ = cv2.projectPoints(object_points, np.zeros(3), np.zeros(3), _CAMERA_MATRIX, None)
+    return cv2.findEssentialMat(
+        np.asarray(first, dtype=np.float64).reshape(-1, 2),
+        image_points,
+        _CAMERA_MATRIX,
+        method=flag.cv2_flag,
+        prob=0.999,
+        threshold=_THRESHOLD,
+    )
+
+
 def _solve_pnp_ransac(
     flag: OpenCVOutlierFilteringFlag,
 ) -> tuple[bool, np.ndarray, np.ndarray, np.ndarray]:
     """Estimate the pose of points whose last ``_OUTLIER_COUNT`` projections are displaced."""
-    generator = np.random.default_rng(0)
-    camera_matrix = np.array([[1000.0, 0.0, 500.0], [0.0, 1000.0, 500.0], [0.0, 0.0, 1.0]])
-    object_points = generator.uniform([-2.0, -2.0, 4.0], [2.0, 2.0, 8.0], (_POINT_COUNT, 3))
-    projected, _ = cv2.projectPoints(object_points, _ROTATION, _TRANSLATION, camera_matrix, None)
-    image_points: np.ndarray = np.asarray(projected, dtype=np.float64).reshape(-1, 2)
-    image_points[-_OUTLIER_COUNT:] += generator.uniform(50.0, 200.0, (_OUTLIER_COUNT, 2))
+    object_points, image_points = _displaced_projections()
     return cv2.solvePnPRansac(
         object_points,
         image_points,
-        camera_matrix,
+        _CAMERA_MATRIX,
         None,
         reprojectionError=_THRESHOLD,
         flags=flag.cv2_flag,
@@ -131,6 +153,25 @@ def test_estimate_affine_partial_2d_accepts_the_listed_methods(
     )
     assert not mask[-_OUTLIER_COUNT:].any()
     np.testing.assert_allclose(estimated, similarity, atol=1e-3)
+
+
+@pytest.mark.parametrize("flag", _AFFINE_FLAGS, ids=[flag.name for flag in _AFFINE_FLAGS])
+def test_find_essential_mat_accepts_the_listed_methods(flag: OpenCVOutlierFilteringFlag) -> None:
+    essential, mask = _find_essential_matrix(flag)
+    x, y, z = _TRANSLATION
+    cross = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
+    expected = cross @ cv2.Rodrigues(_ROTATION)[0]
+    # An essential matrix is defined up to its scale and sign.
+    cosine = np.sum(essential * expected) / np.linalg.norm(essential) / np.linalg.norm(expected)
+    assert abs(cosine) == pytest.approx(1.0, abs=1e-6)
+    assert not mask[-_OUTLIER_COUNT:].any()
+
+
+def test_find_essential_mat_runs_lmeds_for_rho() -> None:
+    by_rho = _find_essential_matrix(OpenCVOutlierFilteringFlag.RHO)
+    by_lmeds = _find_essential_matrix(OpenCVOutlierFilteringFlag.LMEDS)
+    np.testing.assert_array_equal(by_rho[0], by_lmeds[0])
+    np.testing.assert_array_equal(by_rho[1], by_lmeds[1])
 
 
 @pytest.mark.parametrize("flag", _PNP_FLAGS, ids=[flag.name for flag in _PNP_FLAGS])
