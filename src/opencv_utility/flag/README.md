@@ -2,7 +2,7 @@
 
 ## Overview
 
-`OpenCVInterpolationFlag` and `OpenCVOutlierFilteringFlag` map human-readable enum members to OpenCV integer constants. Use `.cv2_flag` for general APIs (`resize`, `warpAffine`, `findHomography`, `solvePnPRansac`, etc.). For `cv2.findFundamentalMat`, use `.fundamental_matrix_flag` (see the ✓/— columns in the outlier-filtering table).
+`OpenCVInterpolationFlag` and `OpenCVOutlierFilteringFlag` map human-readable enum members to OpenCV integer constants. Use `.cv2_flag` for general APIs (`resize`, `warpAffine`, `findHomography`, etc.). For `cv2.findFundamentalMat`, use `.fundamental_matrix_flag` (see the ✓/— columns in the outlier-filtering table).
 
 ## Interpolation (`OpenCVInterpolationFlag`)
 
@@ -26,9 +26,9 @@ flag = OpenCVInterpolationFlag.AREA.cv2_flag
 
 ## Robust outlier filtering (`OpenCVOutlierFilteringFlag`)
 
-Used with robust model fitting (`findHomography`, `findFundamentalMat`, `solvePnPRansac`, `estimateAffine2D`, etc.). Choice affects **inlier mask**, runtime, and tolerance to outliers / noise.
+Used with robust model fitting (`findHomography`, `findFundamentalMat`, `estimateAffine2D`, etc.). Choice affects **inlier mask**, runtime, and tolerance to outliers / noise.
 
-Use **`.cv2_flag`** for general APIs (`findHomography`, `solvePnPRansac`, `estimateAffine2D`, …). Use **`.fundamental_matrix_flag`** for `findFundamentalMat` only.
+Use **`.cv2_flag`** for general APIs and **`.fundamental_matrix_flag`** for `findFundamentalMat` only. Not every general API accepts every method; see [Methods accepted by each function](#methods-accepted-by-each-function).
 
 | Member | `.cv2_flag` | `.fundamental_matrix_flag` | OpenCV constant(s) | Notes |
 |--------|:---:|:---:|-----------------|-------|
@@ -58,6 +58,19 @@ fm = OpenCVOutlierFilteringFlag.USAC_ACCURATE.fundamental_matrix_flag
 # Config / CLI strings
 OpenCVOutlierFilteringFlag.from_string("usac_fast")
 ```
+
+### Methods accepted by each function
+
+`.cv2_flag` returns the constant without knowing which function receives it. These are the methods each function accepts, checked with OpenCV 5.1.0:
+
+| Function | `RANSAC` | `LMEDS` | `RHO` | `MAGSAC`, `USAC_*` |
+|----------|:---:|:---:|:---:|:---:|
+| `findHomography` | ✓ | ✓ | ✓ | ✓ |
+| `estimateAffine2D` | ✓ | ✓ | — | ✓ |
+| `estimateAffinePartial2D` | ✓ | ✓ | — | — |
+| `solvePnPRansac` (`flags`) | — | — | — | ✓ |
+
+— = OpenCV raises `cv2.error` or finds no solution. The `flags` of `solvePnPRansac` otherwise selects a PnP solver (`cv2.SOLVEPNP_*`). To run its standard RANSAC, pass a solver or leave `flags` out.
 
 ## Choosing a method (quick guide)
 

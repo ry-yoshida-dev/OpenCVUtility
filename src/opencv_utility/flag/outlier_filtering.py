@@ -26,7 +26,12 @@ class OpenCVOutlierFilteringFlag(Enum):
     @property
     def cv2_flag(self) -> int:
         """
-        Get the flag for general functions like cv2.findHomography or cv2.solvePnPRansac.
+        Get the flag for general functions like cv2.findHomography or cv2.estimateAffine2D.
+
+        Not every function accepts every method. cv2.estimateAffine2D does not accept RHO,
+        and cv2.estimateAffinePartial2D accepts only RANSAC and LMEDS. The ``flags`` of
+        cv2.solvePnPRansac takes a PnP solver; of these methods it accepts only MAGSAC and
+        the USAC members.
         """
         match self:
             case self.RANSAC:

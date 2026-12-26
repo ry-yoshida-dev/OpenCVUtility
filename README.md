@@ -35,7 +35,7 @@ from opencv_utility import OpenCVInterpolationFlag, OpenCVOutlierFilteringFlag
 interp = OpenCVInterpolationFlag.LANCZOS4.cv2_flag  # cv2.INTER_LANCZOS4
 method = OpenCVOutlierFilteringFlag.USAC_ACCURATE.cv2_flag
 
-# General robust estimation (e.g. findHomography, solvePnPRansac)
+# General robust estimation (e.g. findHomography, estimateAffine2D)
 H, mask = cv2.findHomography(src, dst, method=method)
 
 # Fundamental matrix (some members use a different cv2 constant)
@@ -46,7 +46,7 @@ F, mask = cv2.findFundamentalMat(pts1, pts2, fm_method)
 flag = OpenCVOutlierFilteringFlag.from_string("magsac")
 ```
 
-See [src/opencv_utility/flag/README.md](src/opencv_utility/flag/README.md) for method comparison tables and API compatibility notes.
+See [src/opencv_utility/flag/README.md](src/opencv_utility/flag/README.md) for method comparison tables and the methods each OpenCV function accepts.
 
 ## License
 
