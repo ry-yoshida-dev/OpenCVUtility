@@ -32,3 +32,5 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 opencv_utility = ["py.typed"]
+
+[tool.uv]
