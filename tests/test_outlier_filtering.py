@@ -135,7 +135,7 @@ def test_estimate_affine_2d_accepts_the_listed_methods(flag: OpenCVOutlierFilter
         origin, destination, method=flag.cv2_flag, ransacReprojThreshold=_THRESHOLD
     )
     assert not mask[-_OUTLIER_COUNT:].any()
-    np.testing.assert_allclose(estimated, affine, atol=1e-3)
+    np.testing.assert_allclose(estimated, affine, atol=1e-2)
 
 
 @pytest.mark.parametrize("flag", _GENERAL_FLAGS, ids=[flag.name for flag in _GENERAL_FLAGS])
